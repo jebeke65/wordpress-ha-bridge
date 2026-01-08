@@ -1,0 +1,36 @@
+<?php
+/**
+ * Plugin Name: HA WooCommerce Bridge
+ * Description: Secure REST endpoint voor Home Assistant: openstaande orders count + laatste open order.
+ * Version: 1.0.0
+ * Author: You
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ */
+
+if (!defined('ABSPATH')) exit;
+
+define('HA_WCB_VERSION', '0.0.1');
+define('HA_WCB_PLUGIN_DIR', plugin_dir_path(__FILE__));
+define('HA_WCB_PLUGIN_URL', plugin_dir_url(__FILE__));
+
+require_once HA_WCB_PLUGIN_DIR . 'includes/class-ha-wcb-rest.php';
+require_once HA_WCB_PLUGIN_DIR . 'includes/class-ha-wcb-admin.php';
+
+add_action('plugins_loaded', function () {
+    HA_WCB_REST::init();
+
+    if (is_admin()) {
+        HA_WCB_Admin::init();
+    }
+});
+
+register_activation_hook(__FILE__, function () {
+    // Init defaults
+    if (get_option('ha_wcb_token', '') === '') {
+        update_option('ha_wcb_token', wp_generate_password(48, true, true));
+    }
+    if (get_option('ha_wcb_statuses', null) === null) {
+        update_option('ha_wcb_statuses', array('pending', 'processing', 'on-hold'));
+    }
+});
